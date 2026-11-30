@@ -1,0 +1,34 @@
+//
+// Created by craig on 30/11/2026.
+//
+
+#include "TelemetryStorage.h"
+
+#include <iostream>
+#include "FileParser.h"
+
+
+FileParser parser;
+
+void TelemetryStorage::getTelemetry() {
+    parser.readDirectory(telemetryMap);
+}
+
+void TelemetryStorage::displayData(const std::vector<TelemetryReadings>& telemetryVector) {
+    std::cout << "total valid entries: " << telemetryVector.size() << "\n" << std::endl;
+
+    for (const auto& telemetry : telemetryVector) {
+        std::cout << "Time Stamp: " << telemetry.getTimeStamp() << std::endl;
+        std::cout << "ID: " << telemetry.getID() << std::endl;
+        std::cout << "Reading: " << telemetry.getReading() << "\n" << std::endl;
+    }
+}
+
+void TelemetryStorage::retrieveTelemetryReadings() {
+    std::string type;
+    std::cout << "What sensor would you like to retrieve data from?" << std::endl;
+    std::cin >> type;
+
+    displayData(telemetryMap.at(FileParser::parseType(type)) );
+}
+

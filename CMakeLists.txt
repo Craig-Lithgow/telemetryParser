@@ -7,4 +7,6 @@ add_executable(telemetryParser main.cpp
         telemetryReadings.cpp
         telemetryReadings.h
         FileParser.cpp
-        FileParser.h)
+        FileParser.h
+        TelemetryStorage.cpp
+        TelemetryStorage.h)

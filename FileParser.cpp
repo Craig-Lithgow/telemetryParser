@@ -12,17 +12,27 @@
 #include <map>
 
 
-void FileParser::readDirectory() {
+bool isEmpty(const std::string& value) {
+    return value.find_first_not_of(" \t\r\n") == std::string::npos; // checks entry contains only whitespace or is empty.
+}
+
+void FileParser::readDirectory(std::map<SensorType, std::vector<TelemetryReadings>>& telemetryMap) {
     for (const auto& entry : std::filesystem::directory_iterator("sensorFiles")) {
 
         if (entry.is_regular_file() && entry.path().extension() == ".csv") {
-            readFile(entry.path());
+            try {
+                readFile(entry.path(), telemetryMap);
+            }
+            catch (std::exception& e) {
+                std::cerr << "Error processing file: " << entry.path() << ": " << e.what() << std::endl;
+            }
+
         }
     }
 }
 
 
-void FileParser::readFile(const std::filesystem::path& path) {
+void FileParser::readFile(const std::filesystem::path& path, std::map<SensorType, std::vector<TelemetryReadings>>& telemetryMap) {
         std::ifstream file(path);
 
         if (file.is_open()) {
@@ -31,9 +41,6 @@ void FileParser::readFile(const std::filesystem::path& path) {
 
             std::string currentLine;
             std::string type;
-            std::string timeStamp;
-            std::string ID;
-            std::string reading;
 
             getline(file, currentLine);
             std::stringstream headerStream(currentLine);
@@ -51,22 +58,45 @@ void FileParser::readFile(const std::filesystem::path& path) {
 
             while (getline(file,currentLine)) { // starts from second line
 
+
+                std::string timeStamp;
+                std::string ID;
+                std::string reading;
+
                 TelemetryReadings telemetryReadings;
 
                 std::stringstream ss(currentLine);
 
+                if (!getline(ss, timeStamp, ',') || !getline(ss, ID, ',') ||!getline(ss, reading, ',')) {
+                    std::cerr << "Malformed CSV row in " << path << "\n";
+                    continue;
+                }
+
+                if (!ss.eof()) { // checks for anything past the current entry
+                    std::cerr << "Unexpected extra CSV column in " << path << "\n";
+                    continue;
+                }
+
+                if (isEmpty(ID) || isEmpty(reading) || isEmpty(timeStamp)) {
+                    std::cerr << "Missing telemetry reading in " << path << std::endl;
+                    continue;
+                }
+
                 telemetryReadings.setType(sensorType);
-
-                getline(ss,timeStamp,',');
                 telemetryReadings.setTimeStamp(timeStamp);
-
-
-                getline(ss,ID,',');
                 telemetryReadings.setID(ID);
 
-
-                getline(ss,reading,',');
-                telemetryReadings.setReading(std::stof(reading));
+                try {
+                    telemetryReadings.setReading(std::stof(reading));
+                }
+                catch (std::invalid_argument& e ) {
+                    std::cerr << "Invalid reading" << std::endl;
+                    continue;
+                }
+                catch (std::out_of_range& e ) {
+                    std::cerr << "Out of range" << std::endl;
+                    continue;
+                }
 
                 telemetryMap[sensorType].push_back(telemetryReadings);
 
@@ -75,7 +105,7 @@ void FileParser::readFile(const std::filesystem::path& path) {
 }
 
 
-SensorType FileParser::parseType(const std::string& type) {
+    SensorType FileParser::parseType(const std::string& type) {
     if (type == "temperature") {
         return SensorType::Temperature;
     }
@@ -86,24 +116,4 @@ SensorType FileParser::parseType(const std::string& type) {
         return SensorType::Pressure;
     }
     throw std::invalid_argument("Unexpected sensor type");
-}
-
-void displayData(const std::vector<TelemetryReadings>& telemetryVector) {
-    std::cout << telemetryVector.size() << std::endl;
-
-    for (const auto& telemetry : telemetryVector) {
-        std::cout << telemetry.getTimeStamp() << std::endl;
-        std::cout << telemetry.getID() << std::endl;
-        std::cout << telemetry.getReading() << std::endl;
-    }
-}
-
-
-
-void FileParser::retrieveTelemetryReadings() {
-    std::string type;
-    std::cout << "What sensor would you like to retrieve data from?" << std::endl;
-    std::cin >> type;
-
-    displayData(telemetryMap.at(parseType(type)) );
 }

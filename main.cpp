@@ -1,12 +1,14 @@
 #include <iostream>
 #include "FileParser.h"
+#include "TelemetryStorage.h"
 
 int main() {
 
-    FileParser parser;
+    TelemetryStorage telemetryStorage;
 
-    parser.readDirectory();
-    parser.retrieveTelemetryReadings();
+    telemetryStorage.getTelemetry();
+
+    telemetryStorage.retrieveTelemetryReadings();
 
     return 0;
 }
