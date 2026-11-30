@@ -7,21 +7,51 @@
 #include <iostream>
 #include <filesystem>
 #include <fstream>
+#include <functional>
 #include <limits>
 #include <vector>
 #include <map>
+#include <thread>
 
+
+
+FileParser::FileParser(TelemetryStorage& storage): storage(storage) {
+}
 
 bool isEmpty(const std::string& value) {
     return value.find_first_not_of(" \t\r\n") == std::string::npos; // checks entry contains only whitespace or is empty.
 }
 
-FileParser::FileParser(TelemetryStorage& storage)
-    : storage(storage) {
+
+void FileParser::readDirectoryThread() {
+
+    std::vector<std::jthread> threads;
+
+    for (const auto& entry :
+         std::filesystem::directory_iterator("sensorFiles")) {
+
+        if (entry.is_regular_file() &&
+            entry.path().extension() == ".csv") {
+
+            threads.emplace_back([this, path = entry.path()] { // emplace creates an object inside the vector
+                try {
+                    readFile(path);
+                }
+                catch (const std::exception& e) {
+                    std::cerr << "Error processing file: "<< path << ": "<< e.what() << std::endl;
+                }
+            });
+            }
+         }
+
+    for (auto& thread : threads) {
+        thread.join();
+    }
 }
 
 void FileParser::readDirectory() {
     for (const auto& entry : std::filesystem::directory_iterator("sensorFiles")) {
+
 
         if (entry.is_regular_file() && entry.path().extension() == ".csv") {
             try {

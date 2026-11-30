@@ -16,12 +16,12 @@ class FileParser {
 private:
     TelemetryStorage& storage;
 
-
     void readFile(const std::filesystem::path& path);
 
 public:
     static SensorType parseType(const std::string& type);
     void readDirectory();
+    void readDirectoryThread();
     FileParser(TelemetryStorage& storage);
 
 };

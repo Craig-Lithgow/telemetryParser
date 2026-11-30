@@ -4,16 +4,16 @@
 
 #ifndef TELEMETRYPARSER_TELEMETRYSTORAGE_H
 #define TELEMETRYPARSER_TELEMETRYSTORAGE_H
-#include <string>
 #include "telemetryReadings.h"
 #include <map>
 #include <vector>
-#include <filesystem>
+#include <mutex>
 
 class TelemetryStorage {
+
 private:
     std::map<SensorType, std::vector<TelemetryReadings>> telemetryMap;
-
+    std::mutex mtx;
 
 public:
     void getTelemetry();

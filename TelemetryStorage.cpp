@@ -7,6 +7,7 @@
 #include <iostream>
 #include "FileParser.h"
 
+
 void TelemetryStorage::displayData(const std::vector<TelemetryReadings>& telemetryVector) {
     std::cout << "total valid entries: " << telemetryVector.size() << "\n" << std::endl;
 
@@ -22,11 +23,21 @@ void TelemetryStorage::retrieveTelemetryReadings() {
     std::cout << "What sensor would you like to retrieve data from?" << std::endl;
     std::cin >> type;
 
-    displayData(telemetryMap.at(FileParser::parseType(type)) );
+    try {
+        displayData(telemetryMap.at(FileParser::parseType(type)) );
+    }
+    catch (const std::invalid_argument& e) {
+        std::cerr << "Invalid argument for type:  " << type << std::endl;
+    }
+    catch (const std::out_of_range& e) {
+        std::cerr << "No reading for:  " << type << std::endl;
+    }
+
 }
 
 void TelemetryStorage::addReading(const TelemetryReadings& reading) {
 
+    std::lock_guard lock(mtx); // automatically releases mutex, old implementation could potentially never call unlock.
+
     telemetryMap[reading.getType()].push_back(reading);
 }
-

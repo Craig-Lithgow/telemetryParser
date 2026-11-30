@@ -8,7 +8,7 @@ int main() {
 
     FileParser parser(storage);
 
-    parser.readDirectory();
+    parser.readDirectoryThread();
 
     storage.retrieveTelemetryReadings();
 
