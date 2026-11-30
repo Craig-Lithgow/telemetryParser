@@ -4,11 +4,13 @@
 
 int main() {
 
-    TelemetryStorage telemetryStorage;
+    TelemetryStorage storage;
 
-    telemetryStorage.getTelemetry();
+    FileParser parser(storage);
 
-    telemetryStorage.retrieveTelemetryReadings();
+    parser.readDirectory();
+
+    storage.retrieveTelemetryReadings();
 
     return 0;
 }

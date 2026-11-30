@@ -19,6 +19,7 @@ public:
     void getTelemetry();
     void displayData(const std::vector<TelemetryReadings>& telemetryVector);
     void retrieveTelemetryReadings();
+    void addReading(const TelemetryReadings& reading);
 
 };
 

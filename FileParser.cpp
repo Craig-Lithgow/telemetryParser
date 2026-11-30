@@ -16,12 +16,16 @@ bool isEmpty(const std::string& value) {
     return value.find_first_not_of(" \t\r\n") == std::string::npos; // checks entry contains only whitespace or is empty.
 }
 
-void FileParser::readDirectory(std::map<SensorType, std::vector<TelemetryReadings>>& telemetryMap) {
+FileParser::FileParser(TelemetryStorage& storage)
+    : storage(storage) {
+}
+
+void FileParser::readDirectory() {
     for (const auto& entry : std::filesystem::directory_iterator("sensorFiles")) {
 
         if (entry.is_regular_file() && entry.path().extension() == ".csv") {
             try {
-                readFile(entry.path(), telemetryMap);
+                readFile(entry.path());
             }
             catch (std::exception& e) {
                 std::cerr << "Error processing file: " << entry.path() << ": " << e.what() << std::endl;
@@ -32,7 +36,7 @@ void FileParser::readDirectory(std::map<SensorType, std::vector<TelemetryReading
 }
 
 
-void FileParser::readFile(const std::filesystem::path& path, std::map<SensorType, std::vector<TelemetryReadings>>& telemetryMap) {
+void FileParser::readFile(const std::filesystem::path& path) {
         std::ifstream file(path);
 
         if (file.is_open()) {
@@ -98,7 +102,7 @@ void FileParser::readFile(const std::filesystem::path& path, std::map<SensorType
                     continue;
                 }
 
-                telemetryMap[sensorType].push_back(telemetryReadings);
+                storage.addReading(telemetryReadings);
 
             };
         }

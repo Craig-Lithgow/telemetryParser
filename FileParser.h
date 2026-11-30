@@ -9,18 +9,20 @@
 #include <map>
 #include <vector>
 #include <filesystem>
+#include "TelemetryStorage.h"
 
 class FileParser {
 
 private:
+    TelemetryStorage& storage;
 
 
-
-    void readFile(const std::filesystem::path& path, std::map<SensorType, std::vector<TelemetryReadings>>& telemetryMap);
+    void readFile(const std::filesystem::path& path);
 
 public:
     static SensorType parseType(const std::string& type);
-    void readDirectory(std::map<SensorType, std::vector<TelemetryReadings>>& telemetryMap);
+    void readDirectory();
+    FileParser(TelemetryStorage& storage);
 
 };
 

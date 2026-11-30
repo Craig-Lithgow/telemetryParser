@@ -7,13 +7,6 @@
 #include <iostream>
 #include "FileParser.h"
 
-
-FileParser parser;
-
-void TelemetryStorage::getTelemetry() {
-    parser.readDirectory(telemetryMap);
-}
-
 void TelemetryStorage::displayData(const std::vector<TelemetryReadings>& telemetryVector) {
     std::cout << "total valid entries: " << telemetryVector.size() << "\n" << std::endl;
 
@@ -30,5 +23,10 @@ void TelemetryStorage::retrieveTelemetryReadings() {
     std::cin >> type;
 
     displayData(telemetryMap.at(FileParser::parseType(type)) );
+}
+
+void TelemetryStorage::addReading(const TelemetryReadings& reading) {
+
+    telemetryMap[reading.getType()].push_back(reading);
 }
 
