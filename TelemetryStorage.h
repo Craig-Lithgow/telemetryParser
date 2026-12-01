@@ -20,7 +20,7 @@ public:
     void displayData(const std::vector<TelemetryReadings>& telemetryVector);
     void retrieveTelemetryReadings();
     // void addReading(const TelemetryReadings& reading);
-    void addReadings(SensorType type, const std::vector<TelemetryReadings>& reading);
+    void addReadings(SensorType type, std::vector<TelemetryReadings>&& reading);
 
 
 

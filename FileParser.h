@@ -6,8 +6,6 @@
 #define TELEMETRYPARSER_FILEPARSER_H
 #include <string>
 #include "telemetryReadings.h"
-#include <map>
-#include <vector>
 #include <filesystem>
 #include "TelemetryStorage.h"
 

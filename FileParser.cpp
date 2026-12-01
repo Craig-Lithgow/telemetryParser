@@ -134,7 +134,7 @@ void FileParser::readFile(const std::filesystem::path &path) {
 
             localReadings.push_back(telemetryReadings);
         };
-        storage.addReadings(sensorType, localReadings);
+        storage.addReadings(sensorType, std::move(localReadings));
     }
 }
 

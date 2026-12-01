@@ -20,13 +20,13 @@ int main() {
         FileParser concurrentParser(concurrentStorage);
 
         sequentialTimes.push_back(benchmark.measure([&]() {
-            sequentialParser.readDirectory("benchmarkFiles");
+            sequentialParser.readDirectory("benchmarkFiles2");
         }));
 
         std::cout << "Sequential entries: " << sequentialStorage.getTotalReadings() << std::endl;
 
         concurrentTimes.push_back(benchmark.measure([&]() {
-            concurrentParser.readDirectoryThread("benchmarkFiles");
+            concurrentParser.readDirectoryThread("benchmarkFiles2");
         }));
         std::cout << "concurrent entries: " << concurrentStorage.getTotalReadings() << std::endl;
     }
@@ -53,9 +53,6 @@ int main() {
 
     double concurrentAverage = concurrentTotal / concurrentTimes.size();
     std::cout << "Concurrent Average: " << concurrentAverage << std::endl;
-
-
-
 
 
     return 0;
