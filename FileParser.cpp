@@ -66,80 +66,80 @@ void FileParser::readDirectory(std::string directory) {
 }
 
 
-void FileParser::readFile(const std::filesystem::path& path) {
-        std::ifstream file(path);
+void FileParser::readFile(const std::filesystem::path &path) {
+    std::vector<TelemetryReadings> localReadings;
 
-        if (file.is_open()) {
+    std::ifstream file(path);
+
+    if (file.is_open()) {
+        std::string currentLine;
+        std::string type;
+
+        getline(file, currentLine);
+        std::stringstream headerStream(currentLine);
+
+        headerStream.ignore(std::numeric_limits<std::streamsize>::max(), ',');
+        headerStream.ignore(std::numeric_limits<std::streamsize>::max(), ',');
+        getline(headerStream, type, ',');
+
+        if (!type.empty() && type.back() == '\r') {
+            // error handling for linux
+            type.pop_back();
+        }
+
+        const SensorType sensorType = parseType(type);
 
 
+        while (getline(file, currentLine)) {
+            // starts from second line
 
-            std::string currentLine;
-            std::string type;
 
-            getline(file, currentLine);
-            std::stringstream headerStream(currentLine);
+            std::string timeStamp;
+            std::string ID;
+            std::string reading;
 
-            headerStream.ignore(std::numeric_limits<std::streamsize>::max(), ',');
-            headerStream.ignore(std::numeric_limits<std::streamsize>::max(), ',');
-            getline(headerStream, type, ',');
+            TelemetryReadings telemetryReadings;
 
-            if (!type.empty() && type.back() == '\r') { // error handling for linux
-                type.pop_back();
+            std::stringstream ss(currentLine);
+
+            if (!getline(ss, timeStamp, ',') || !getline(ss, ID, ',') || !getline(ss, reading, ',')) {
+                std::cerr << "Malformed CSV row in " << path << "\n";
+                continue;
             }
 
-            const SensorType sensorType = parseType(type);
+            if (!ss.eof()) {
+                // checks for anything past the current entry
+                std::cerr << "Unexpected extra CSV column in " << path << "\n";
+                continue;
+            }
 
+            if (isEmpty(ID) || isEmpty(reading) || isEmpty(timeStamp)) {
+                std::cerr << "Missing telemetry reading in " << path << std::endl;
+                continue;
+            }
 
-            while (getline(file,currentLine)) { // starts from second line
+            telemetryReadings.setType(sensorType);
+            telemetryReadings.setTimeStamp(timeStamp);
+            telemetryReadings.setID(ID);
 
+            try {
+                telemetryReadings.setReading(std::stof(reading));
+            } catch (std::invalid_argument &e) {
+                std::cerr << "Invalid reading" << std::endl;
+                continue;
+            } catch (std::out_of_range &e) {
+                std::cerr << "Out of range" << std::endl;
+                continue;
+            }
 
-                std::string timeStamp;
-                std::string ID;
-                std::string reading;
-
-                TelemetryReadings telemetryReadings;
-
-                std::stringstream ss(currentLine);
-
-                if (!getline(ss, timeStamp, ',') || !getline(ss, ID, ',') ||!getline(ss, reading, ',')) {
-                    std::cerr << "Malformed CSV row in " << path << "\n";
-                    continue;
-                }
-
-                if (!ss.eof()) { // checks for anything past the current entry
-                    std::cerr << "Unexpected extra CSV column in " << path << "\n";
-                    continue;
-                }
-
-                if (isEmpty(ID) || isEmpty(reading) || isEmpty(timeStamp)) {
-                    std::cerr << "Missing telemetry reading in " << path << std::endl;
-                    continue;
-                }
-
-                telemetryReadings.setType(sensorType);
-                telemetryReadings.setTimeStamp(timeStamp);
-                telemetryReadings.setID(ID);
-
-                try {
-                    telemetryReadings.setReading(std::stof(reading));
-                }
-                catch (std::invalid_argument& e ) {
-                    std::cerr << "Invalid reading" << std::endl;
-                    continue;
-                }
-                catch (std::out_of_range& e ) {
-                    std::cerr << "Out of range" << std::endl;
-                    continue;
-                }
-
-                storage.addReading(telemetryReadings);
-
-            };
-        }
+            localReadings.push_back(telemetryReadings);
+        };
+        storage.addReadings(sensorType, localReadings);
+    }
 }
 
 
-    SensorType FileParser::parseType(const std::string& type) {
+SensorType FileParser::parseType(const std::string& type) {
     if (type == "temperature") {
         return SensorType::Temperature;
     }

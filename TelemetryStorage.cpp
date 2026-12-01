@@ -35,12 +35,24 @@ void TelemetryStorage::retrieveTelemetryReadings() {
 
 }
 
-void TelemetryStorage::addReading(const TelemetryReadings& reading) {
 
-    std::lock_guard lock(mtx); // automatically releases mutex, old implementation could potentially never call unlock.
+void TelemetryStorage::addReadings(SensorType type,const std::vector<TelemetryReadings>& readings) {
 
-    telemetryMap[reading.getType()].push_back(reading);
+    std::lock_guard lock(mtx);
+
+    auto& destination = telemetryMap[type];
+
+    destination.insert(destination.end(),readings.begin(),readings.end());
 }
+
+
+
+// void TelemetryStorage::addReading(const TelemetryReadings& reading) {
+//
+//     std::lock_guard lock(mtx); // automatically releases mutex, old implementation could potentially never call unlock.
+//
+//     telemetryMap[reading.getType()].push_back(reading);
+// }
 
 std::size_t TelemetryStorage::getTotalReadings() const {
     std::size_t total = 0;

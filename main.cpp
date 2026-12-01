@@ -22,12 +22,13 @@ int main() {
         sequentialTimes.push_back(benchmark.measure([&]() {
             sequentialParser.readDirectory("benchmarkFiles");
         }));
-        // std::cout << "Sequential entries: " << sequentialStorage.getTotalReadings() << std::endl;
+
+        std::cout << "Sequential entries: " << sequentialStorage.getTotalReadings() << std::endl;
 
         concurrentTimes.push_back(benchmark.measure([&]() {
             concurrentParser.readDirectoryThread("benchmarkFiles");
         }));
-        // std::cout << "concurrent entries: " << concurrentStorage.getTotalReadings() << std::endl;
+        std::cout << "concurrent entries: " << concurrentStorage.getTotalReadings() << std::endl;
     }
 
     double sequentialTotal = 0;

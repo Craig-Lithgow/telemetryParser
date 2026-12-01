@@ -19,9 +19,13 @@ public:
     void getTelemetry();
     void displayData(const std::vector<TelemetryReadings>& telemetryVector);
     void retrieveTelemetryReadings();
-    void addReading(const TelemetryReadings& reading);
+    // void addReading(const TelemetryReadings& reading);
+    void addReadings(SensorType type, const std::vector<TelemetryReadings>& reading);
+
+
 
     std::size_t getTotalReadings() const;
+
 
 };
 
