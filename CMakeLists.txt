@@ -9,4 +9,6 @@ add_executable(telemetryParser main.cpp
         FileParser.cpp
         FileParser.h
         TelemetryStorage.cpp
-        TelemetryStorage.h)
+        TelemetryStorage.h
+        Benchmark.cpp
+        Benchmark.h)

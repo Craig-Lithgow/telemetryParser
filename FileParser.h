@@ -20,9 +20,11 @@ private:
 
 public:
     static SensorType parseType(const std::string& type);
-    void readDirectory();
-    void readDirectoryThread();
+    void readDirectory(std::string directory);
+    void readDirectoryThread(std::string directory);
     FileParser(TelemetryStorage& storage);
+
+
 
 };
 

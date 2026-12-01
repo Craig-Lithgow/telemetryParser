@@ -21,6 +21,8 @@ public:
     void retrieveTelemetryReadings();
     void addReading(const TelemetryReadings& reading);
 
+    std::size_t getTotalReadings() const;
+
 };
 
 

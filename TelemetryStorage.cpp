@@ -41,3 +41,12 @@ void TelemetryStorage::addReading(const TelemetryReadings& reading) {
 
     telemetryMap[reading.getType()].push_back(reading);
 }
+
+std::size_t TelemetryStorage::getTotalReadings() const {
+    std::size_t total = 0;
+
+    for (const auto& entry : telemetryMap) {
+        total += entry.second.size();
+    }
+    return total;
+}

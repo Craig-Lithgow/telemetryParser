@@ -23,12 +23,12 @@ bool isEmpty(const std::string& value) {
 }
 
 
-void FileParser::readDirectoryThread() {
+void FileParser::readDirectoryThread(std::string directory) {
 
     std::vector<std::jthread> threads;
 
     for (const auto& entry :
-         std::filesystem::directory_iterator("sensorFiles")) {
+         std::filesystem::directory_iterator(directory)) {
 
         if (entry.is_regular_file() &&
             entry.path().extension() == ".csv") {
@@ -49,8 +49,8 @@ void FileParser::readDirectoryThread() {
     }
 }
 
-void FileParser::readDirectory() {
-    for (const auto& entry : std::filesystem::directory_iterator("sensorFiles")) {
+void FileParser::readDirectory(std::string directory) {
+    for (const auto& entry : std::filesystem::directory_iterator(directory)) {
 
 
         if (entry.is_regular_file() && entry.path().extension() == ".csv") {
